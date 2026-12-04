@@ -1,0 +1,12 @@
+::highlight(x-linguo-phrases) {
+  background-color: color-mix(in srgb, var(--x-linguo-accent, #1d9bf0) 7%, transparent);
+  text-decoration: underline solid var(--x-linguo-accent, #1d9bf0) 2px;
+}
+::highlight(x-linguo-selected) {
+  background-color: rgb(29 155 240 / 32%);
+  text-decoration: underline solid var(--x-linguo-accent, #1d9bf0) 2px;
+}
+@media (forced-colors: active) {
+  ::highlight(x-linguo-phrases) { text-decoration: underline dotted LinkText; }
+  ::highlight(x-linguo-selected) { background-color: Highlight; color: HighlightText; }
+}

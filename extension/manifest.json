@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "X Linguo",
+  "version": "0.1.1",
+  "description": "Translate posts and get language hints while reading on X.",
+  "icons": { "48": "logo.svg", "96": "logo.svg" },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "x-linguo@local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["websiteContent", "personalCommunications", "authenticationInfo"] }
+    }
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["https://openrouter.ai/*"],
+  "background": { "scripts": ["settings.js", "background.js"] },
+  "content_scripts": [{
+    "matches": ["https://x.com/*", "https://www.x.com/*"],
+    "js": ["content.js"],
+    "css": ["content.css"]
+  }],
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "action": { "default_title": "X Linguo Settings", "default_icon": "logo.svg" }
+}

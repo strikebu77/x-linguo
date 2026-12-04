@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light dark;
+  font: 100%/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --surface: light-dark(#fff, #000);
+  --text: light-dark(#0f1419, #e7e9ea);
+  --muted: light-dark(#536471, #9ba6af);
+  --divider: light-dark(#eff3f4, #2f3336);
+  --field-border: light-dark(#aab8c2, #536471);
+  --accent: #1d9bf0;
+  background: var(--surface);
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main {
+  max-inline-size: 600px;
+  min-block-size: 100vh;
+  margin-inline: auto;
+  border-inline: 1px solid var(--divider);
+}
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-block-end: 1px solid var(--divider);
+}
+p { margin: 0; padding: 16px; color: var(--muted); font-size: .94rem; }
+form { display: grid; gap: 6px; padding: 0 16px 20px; border-block-end: 1px solid var(--divider); }
+label { margin-block-start: 10px; font-size: .875rem; font-weight: 600; }
+input, select, button { font: inherit; }
+input, select {
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--field-border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--surface);
+}
+select { justify-self: start; min-inline-size: 7rem; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button {
+  min-block-size: 36px;
+  padding: 6px 18px;
+  margin-block-start: 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--surface);
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover { background: color-mix(in srgb, var(--text) 88%, var(--surface)); }
+#status { margin-inline-start: 6px; color: var(--muted); font-size: .875rem; }
+@media (max-width: 600px) {
+  main { border-inline: 0; }
+}

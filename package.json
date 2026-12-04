@@ -1,0 +1,11 @@
+{
+  "name": "x-linguo",
+  "version": "0.1.1",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "test:background": "node --test --test-name-pattern=\"^background \""
+  },
+  "devDependencies": { "jsdom": "31.0.1" }
+}

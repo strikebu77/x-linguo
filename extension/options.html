@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X Linguo Settings</title>
+<link rel="stylesheet" href="options.css">
+<main>
+  <h1><img src="logo.svg" width="24" height="24" alt=""> X Linguo</h1>
+  <p>When you request a translation or hint, X Linguo sends the post text and translation language to OpenRouter. Hint requests also include your English level and expressions already explained in that post. Your API key is stored in your Firefox profile.</p>
+  <form>
+    <label for="key">OpenRouter API key</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…">
+    <label for="model">OpenRouter model</label>
+    <select id="model" required></select>
+    <label for="effort">Reasoning effort</label>
+    <select id="effort" required></select>
+    <label for="target-language">Translation language for posts and hints</label>
+    <select id="target-language" required></select>
+    <label for="level">English proficiency</label>
+    <select id="level">
+      <option>A1</option><option>A2</option><option selected>B1</option>
+      <option>B2</option><option>C1</option><option>C2</option>
+    </select>
+    <div><button type="submit">Save</button> <span id="status" role="status"></span></div>
+  </form>
+</main>
+<script src="settings.js"></script>
+<script src="options.js"></script>
+</html>
