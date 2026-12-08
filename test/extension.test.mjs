@@ -81,27 +81,40 @@ test("background authenticates each new hint request and uses default settings",
   for (const result of results) assert.deepEqual(quotes(result.hints), quotes(examples));
 });
 
-test("background skips invalid and already explained hints and returns at most three", async () => {
-  const text = post + " They canceled the demo, wrapped up, and headed out.";
+test("background returns all valid first-pass hints and caps follow-up batches", async () => {
+  const text = post + " They canceled the demo, wrapped up, and headed out. We caught up, sorted it out, made do, and moved on.";
   const invented = { quote: "made up", lemma: "make up", sense: "invent", translation: "придумали" };
   const partial = { quote: "called", lemma: "call", sense: "name", translation: "назвали" };
   const duplicate = { quote: "canceled", lemma: " Call off ", sense: "CANCEL", translation: "отменили" };
   const overlap = { quote: "it off", lemma: "off", sense: "away", translation: "прочь" };
   const wrap = { quote: "wrapped up", lemma: "wrap up", sense: "finish", translation: "закончили" };
   const next = { quote: "headed out", lemma: "head out", sense: "leave", translation: "ушли" };
+  const followUp = [
+    { quote: "caught up", lemma: "catch up", sense: "exchange updates", translation: "обменялись новостями" },
+    { quote: "sorted it out", lemma: "sort out", sense: "resolve", translation: "разобрались" },
+    { quote: "made do", lemma: "make do", sense: "manage with what is available", translation: "обошлись тем, что было" },
+    { quote: "moved on", lemma: "move on", sense: "continue with something else", translation: "двинулись дальше" }
+  ];
   const replies = [
     [invented, partial, ...examples, duplicate, wrap, next],
-    [duplicate, overlap, next],
+    [duplicate, overlap, ...followUp],
     [overlap]
   ];
-  const app = await setup(() => answer(replies.shift()), { apiKey: "fixture" });
+  const prompts = [];
+  const app = await setup((_url, { body }) => {
+    prompts.push(JSON.parse(body).messages[0].content);
+    return answer(replies.shift());
+  }, { apiKey: "fixture" });
 
   const first = await app.hints({ post: text });
   assert.equal(first.ok, true, first.message);
-  assert.deepEqual(quotes(first.hints), ["called off", "pulled it off", "wrapped up"]);
+  assert.deepEqual(quotes(first.hints), ["called off", "pulled it off", "wrapped up", "headed out"]);
+  assert.match(prompts[0], /return all expressions important for understanding/);
+  assert.doesNotMatch(prompts[0], /up to \d+ new hints/);
   const second = await app.hints({ post: text, previousHints: first.hints });
   assert.equal(second.ok, true, second.message);
-  assert.deepEqual(quotes(second.hints), ["headed out"]);
+  assert.deepEqual(quotes(second.hints), ["caught up", "sorted it out", "made do"]);
+  assert.match(prompts[1], /Return up to 3 new hints/);
   const blocked = await app.hints({ post: text, previousHints: first.hints });
   assert.equal(blocked.ok, false);
   assert.match(blocked.message, /no new expressions/);
@@ -260,10 +273,12 @@ test("UI keeps a newer hint request busy after cancellation and retries failures
 });
 
 test("UI accumulates hints per post, sends their history and stops on an empty batch", async t => {
+  const text = post + " They headed out.";
   const otherPost = "Good morning!";
   const launch = { quote: "launch", lemma: "launch", sense: "start", translation: "запуск" };
+  const departure = { quote: "headed out", lemma: "head out", sense: "leave", translation: "ушли" };
   const almost = { quote: "almost", lemma: "almost", sense: "nearly", translation: "чуть не" };
-  const firstBatch = [...examples, launch];
+  const firstBatch = [...examples, launch, departure];
   const allHints = [...firstBatch, almost];
   const batches = [firstBatch, [almost], []];
   const requests = [];
@@ -272,7 +287,7 @@ test("UI accumulates hints per post, sends their history and stops on an empty b
     requests.push({ post, previousHints });
     return answer(post === otherPost ? [] : batches.shift());
   }, { apiKey: "fixture" });
-  const { win, rootFor } = await openFeed(t, app.browser, tweet(post) + tweet(otherPost));
+  const { win, rootFor } = await openFeed(t, app.browser, tweet(text) + tweet(otherPost));
   const [first, second] = win.document.querySelectorAll(postSelector);
   const root = rootFor(first);
   const toggle = root.querySelector(".link");
@@ -294,8 +309,8 @@ test("UI accumulates hints per post, sends their history and stops on an empty b
   await setImmediate();
   assert.equal(other.querySelector(".hint-summary")?.textContent, "No hints for this post");
   assert.deepEqual(requests, [
-    { post, previousHints: [] }, { post, previousHints: firstBatch },
-    { post, previousHints: allHints }, { post: otherPost, previousHints: [] }
+    { post: text, previousHints: [] }, { post: text, previousHints: firstBatch },
+    { post: text, previousHints: allHints }, { post: otherPost, previousHints: [] }
   ]);
 });
 
